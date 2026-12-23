@@ -10,7 +10,7 @@ export class GroqLLMService implements ILLMService {
 
   async chat (text: string): Promise<string> {
     const response = await this.client.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
+      model: 'allam-2-7b',
       messages: [
         { role: 'system', content: 'Você é um assistente de voz prestativo. Mantenha suas respostas concisas e conversacionais.' },
         { role: 'user', content: text }
