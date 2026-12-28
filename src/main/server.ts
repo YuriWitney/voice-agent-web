@@ -1,12 +1,15 @@
 import 'dotenv/config'
+import { loadEnv } from '../config'
 import { app } from './config/app'
+import { logger } from '../infra/logger/logger'
 
-const port = Number(process.env.PORT) ?? 3333
+const env = loadEnv()
+const port = env.PORT
 
 app.listen({ port, host: '0.0.0.0' }, (err, address) => {
   if (err != null) {
-    app.log.error(err)
+    logger.error(err)
     process.exit(1)
   }
-  app.log.info(`Server listening at ${address}`)
+  logger.info(`[VoiceAgent] Server listening at ${address}`)
 })

@@ -4,7 +4,8 @@ import multipart from '@fastify/multipart'
 import { makeVoiceController } from '../factories/voice-factory'
 import { logger } from '../../infra/logger/logger'
 
-const app = fastify({ loggerInstance: logger })
+const fastifyLogger = logger.child({}, { msgPrefix: '[Fastify] ' })
+const app = fastify({ loggerInstance: fastifyLogger })
 
 app.register(multipart, {
   limits: {
