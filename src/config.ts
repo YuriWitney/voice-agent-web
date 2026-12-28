@@ -7,14 +7,29 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3333)
 })
 
-const parsed = schema.safeParse(process.env)
+export type Env = z.infer<typeof schema>
 
-if (!parsed.success) {
-  logger.error('[VoiceAgent] Variaveis de ambiente inválidas:\n' + z.prettifyError(parsed.error))
-  process.exit(1)
+let cachedEnv: Env | null = null
+
+export const loadEnv = (): Env => {
+  if (cachedEnv != null) return cachedEnv
+
+  const parsed = schema.safeParse(process.env)
+
+  if (!parsed.success) {
+    logger.error('[VoiceAgent] Variaveis de ambiente inválidas:\n' + z.prettifyError(parsed.error))
+    process.exit(1)
+  }
+
+  cachedEnv = parsed.data
+  logger.info('[VoiceAgent] Variaveis de ambiente carregadas com sucesso')
+
+  return cachedEnv
 }
 
-logger.info('[VoiceAgent] Variaveis de ambiente carregadas com sucesso')
-
-export const env = parsed.data
-export type Env = z.infer<typeof schema>
+export const getEnv = (): Env => {
+  if (cachedEnv == null) {
+    throw new Error('Environment not loaded. Call loadEnv() at startup.')
+  }
+  return cachedEnv
+}
